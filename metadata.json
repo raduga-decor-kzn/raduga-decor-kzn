@@ -1,0 +1,6 @@
+{
+  "name": "Радуга Декор",
+  "description": "Строительство домов и декоративная отделка интерьеров в Казани. Интерактивный 3D-подбор материалов, понятные цены и расчёт стоимости с отправкой в WhatsApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

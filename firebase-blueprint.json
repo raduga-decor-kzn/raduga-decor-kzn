@@ -1,0 +1,121 @@
+{
+  "entities": {
+    "Lead": {
+      "title": "Lead",
+      "description": "A customer calculation and material selection request submitted from the website.",
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["construction", "renovation"],
+          "description": "Selected direction: house construction or interior renovation."
+        },
+        "materialId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Identifier of the selected material or facade finish."
+        },
+        "materialName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Display name of the selected material."
+        },
+        "serviceScope": {
+          "type": "string",
+          "enum": ["material", "turnkey", "design_pack"],
+          "description": "Selected service package scope."
+        },
+        "areaSqm": {
+          "type": "number",
+          "description": "Target surface or floor area in square meters (1 to 5000)."
+        },
+        "estimatedMin": {
+          "type": "number",
+          "description": "Lower bound of estimated budget in RUB."
+        },
+        "estimatedMax": {
+          "type": "number",
+          "description": "Upper bound of estimated budget in RUB."
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Customer name."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 32,
+          "pattern": "^[0-9+()\\-\\s]{7,32}$",
+          "description": "Customer phone number or WhatsApp contact."
+        },
+        "comment": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional address or project note."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "in_progress", "completed"],
+          "description": "Processing status of the lead."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the request was submitted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when status was last updated by an admin."
+        }
+      },
+      "required": [
+        "mode",
+        "materialId",
+        "materialName",
+        "serviceScope",
+        "areaSqm",
+        "estimatedMin",
+        "estimatedMax",
+        "customerName",
+        "phone",
+        "status",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Allowlisted manager account permitted to inspect and process customer leads.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Verified administrator email."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "manager"],
+          "description": "Administrative role."
+        }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/leads/{leadId}": {
+      "schema": { "$ref": "Lead" },
+      "description": "Customer calculation requests. Public create with strict schema validation; admin-only read/update/delete to protect phone numbers (PII)."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "AdminUser" },
+      "description": "Protected list of administrator UIDs. Read by owner/self to confirm access; immutable from client SDK."
+    }
+  }
+}

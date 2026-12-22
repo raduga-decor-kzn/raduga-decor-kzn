@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-sans: "Golos Text", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: #F4F3EF;
+  --color-surface: #FFFFFF;
+  --color-ink: #17191C;
+  --color-muted: #5A5F66;
+  --color-line: rgba(23, 25, 28, 0.09);
+  --color-renovation: #866343;
+  --color-construction: #1F2E3B;
+  --color-whatsapp: #1B7A4B;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button, a, input, select, textarea {
+    font-family: inherit;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* iOS-inspired frosted liquid glass strictly for surfaces NOT overlaying active WebGL canvases */
+.glass-surface {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: saturate(180%) blur(22px);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow: 0 12px 40px -18px rgba(23, 25, 28, 0.14);
+}
+
+.glass-nav {
+  background: rgba(244, 243, 239, 0.78);
+  backdrop-filter: saturate(165%) blur(18px);
+  -webkit-backdrop-filter: saturate(165%) blur(18px);
+  border-bottom: 1px solid rgba(23, 25, 28, 0.08);
+}
+
+/* Clean opaque/translucent overlay for HUD controls seated over WebGL (no backdrop-filter stall) */
+.webgl-dock {
+  background: rgba(248, 247, 244, 0.92);
+  border: 1px solid rgba(23, 25, 28, 0.11);
+  box-shadow: 0 14px 36px -14px rgba(15, 18, 22, 0.22);
+}
+
+.webgl-dock-dark {
+  background: rgba(20, 26, 33, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.42);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Subtle custom range input */
+input[type="range"].studio-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(23, 25, 28, 0.14);
+  outline: none;
+}
+
+input[type="range"].studio-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: var(--range-accent, #1F2E3B);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+}
+
+input[type="range"].studio-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: var(--range-accent, #1F2E3B);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+}

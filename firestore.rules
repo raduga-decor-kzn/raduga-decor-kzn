@@ -1,0 +1,122 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email == 'iliakuryshev.252013@gmail.com'
+          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    // Strict validation blueprint synchronized with firebase-blueprint.json
+    function isValidLead(data) {
+      return data.mode in ['construction', 'renovation']
+        && data.materialId is string
+        && data.materialId.size() >= 2
+        && data.materialId.size() <= 64
+        && data.materialId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.materialName is string
+        && data.materialName.size() >= 2
+        && data.materialName.size() <= 120
+        && data.serviceScope in ['material', 'turnkey', 'design_pack']
+        && data.areaSqm is number
+        && data.areaSqm >= 1
+        && data.areaSqm <= 5000
+        && data.estimatedMin is number
+        && data.estimatedMin >= 0
+        && data.estimatedMin <= 500000000
+        && data.estimatedMax is number
+        && data.estimatedMax >= data.estimatedMin
+        && data.estimatedMax <= 600000000
+        && data.customerName is string
+        && data.customerName.size() >= 2
+        && data.customerName.size() <= 100
+        && data.phone is string
+        && data.phone.size() >= 7
+        && data.phone.size() <= 32
+        && data.phone.matches('^[0-9+()\\-\\s]{7,32}$')
+        && (!('comment' in data) || (data.comment is string && data.comment.size() <= 500))
+        && data.status in ['new', 'in_progress', 'completed']
+        && data.createdAt is timestamp
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    // Leads: public validated create; admin-only read/update/delete for PII isolation
+    match /leads/{leadId} {
+      allow create: if isValidId(leadId)
+        && incoming().keys().hasAll([
+          'mode',
+          'materialId',
+          'materialName',
+          'serviceScope',
+          'areaSqm',
+          'estimatedMin',
+          'estimatedMax',
+          'customerName',
+          'phone',
+          'status',
+          'createdAt'
+        ])
+        && incoming().keys().hasOnly([
+          'mode',
+          'materialId',
+          'materialName',
+          'serviceScope',
+          'areaSqm',
+          'estimatedMin',
+          'estimatedMax',
+          'customerName',
+          'phone',
+          'comment',
+          'status',
+          'createdAt'
+        ])
+        && isValidLead(incoming())
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time;
+
+      allow get: if isSignedIn() && isValidId(leadId) && isVerifiedAdmin();
+      allow list: if isSignedIn() && isVerifiedAdmin();
+
+      allow update: if isSignedIn()
+        && isValidId(leadId)
+        && isValidLead(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && isVerifiedAdmin();
+
+      allow delete: if isSignedIn() && isValidId(leadId) && isVerifiedAdmin();
+    }
+
+    // Admins allowlist: self-read only, no client mutations
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list, create, update, delete: if false;
+    }
+  }
+}
